@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>scvi-tools 速查手册</title>
+<meta name="claude:search" content="A searchable quick-reference handbook for scvi-tools, the single-cell analysis package. Pick a model or task card to see when to use it, the input it needs, a minimal code skeleton, where results are stored and the cautions from the documentation, or switch to the code-only view of every official tutorial. Chinese text with English terms; a two-pane lookup tool with search, category filter and copy buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: header with search; left pane = filter and list; right pane = the selected card or tutorial */
+  --bg: #F3F6F5;
+  --surface: #FFFFFF;
+  --ink: #15252B;
+  --muted: #586A72;
+  --line: #D3DDDB;
+  --code: #EEF2F1;
+  --accent: #0B6E69;
+  --accent-soft: #DCEFEC;
+  --warn: #A86200;
+  --warn-soft: #FFEFD0;
+  --sans: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "SFMono-Regular", Menlo, Consolas, "PingFang SC", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F171A; --surface: #172226; --ink: #E4ECEA; --muted: #9CAEB2; --line: #2A3A3F; --code: #0B1215;
+    --accent: #5BC8BE; --accent-soft: #113836; --warn: #F0B44A; --warn-soft: #3C2D0D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F171A; --surface: #172226; --ink: #E4ECEA; --muted: #9CAEB2; --line: #2A3A3F; --code: #0B1215;
+  --accent: #5BC8BE; --accent-soft: #113836; --warn: #F0B44A; --warn-soft: #3C2D0D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.6; }
+.page { max-width: 1320px; margin: 0 auto; padding: 20px 20px 48px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: 22px; font-weight: 600; margin: 0; line-height: 1.3; }
+h2 { font-size: 20px; font-weight: 600; margin: 0; line-height: 1.35; text-wrap: balance; }
+h3 { font-size: 13px; font-weight: 600; margin: 0; color: var(--muted); letter-spacing: 0.02em; }
+h4 { font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--code); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+button, input, select { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, pre:focus-visible { outline: 2px solid var(--warn); outline-offset: 2px; }
+.top { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-end; justify-content: space-between; }
+.top .sub { color: var(--muted); font-size: 13.5px; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; font-size: 13px; padding: 6px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+#q { width: min(320px, 100%); border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; font-size: 14px; }
+.layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; align-items: start; }
+.side { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; position: sticky; top: 12px; max-height: calc(100vh - 24px); }
+.side select { width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 8px; font-size: 13.5px; }
+.count { font-size: 12.5px; color: var(--muted); }
+.list { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 120px; }
+.grp { font-size: 12px; font-weight: 600; color: var(--muted); padding: 8px 6px 2px; }
+.item { text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 7px 8px; cursor: pointer; display: flex; flex-direction: column; gap: 1px; }
+.item:hover { background: var(--bg); }
+.item[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.item .t { font-weight: 500; font-size: 14px; }
+.item .d { font-size: 12.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.detail { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.meta { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 12px; font-size: 14px; }
+.meta dt { color: var(--muted); font-size: 12.5px; padding-top: 2px; }
+.meta dd { margin: 0; }
+.en { color: var(--muted); }
+.badge { display: inline-block; font-size: 12px; border-radius: 999px; padding: 0 9px; border: 1px solid var(--accent); background: var(--accent-soft); margin-right: 6px; }
+.badge.no { border: 1px dashed var(--muted); background: transparent; color: var(--muted); }
+.sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.md { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.md ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.codewrap { position: relative; }
+pre { margin: 0; background: var(--code); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.6; tab-size: 4; }
+pre code { background: none; padding: 0; font-size: inherit; white-space: pre; overflow-wrap: normal; }
+.copy { position: absolute; top: 6px; right: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; font-size: 12px; padding: 2px 8px; cursor: pointer; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+.srcs { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.empty, .error { color: var(--muted); padding: 24px 8px; }
+.error { color: var(--warn); }
+footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; }
+  .list { max-height: 300px; }
+  pre { font-size: 12px; }
+  pre code { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .meta { grid-template-columns: minmax(0, 1fr); gap: 0 0; }
+  .meta dd { margin-bottom: 6px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>scvi-tools 速查手册</h1>
+      <p class="sub" id="built">Quick reference built from the official documentation</p>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="视图 View">
+        <button type="button" data-view="cards">速查卡 Cards</button>
+        <button type="button" data-view="code">教程代码 Tutorial code</button>
+      </div>
+      <input id="q" type="search" placeholder="搜索：模型、任务、函数名…" aria-label="搜索 Search">
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="side" aria-label="列表 List">
+      <select id="cat" aria-label="类别 Category"></select>
+      <div class="count" id="count"></div>
+      <div class="list" id="list"></div>
+    </nav>
+    <main class="detail" id="detail"><p class="empty">正在读取… Loading…</p></main>
+  </div>
+
+  <footer>
+    <p>内容来自 scvi-tools 官方文档（教程、用户指南、API）。速查卡里的代码骨架取自对应的教程，只换了变量名；标着“已跑通”的骨架在 scvi-tools 1.5.3 上用模拟数据运行过，训练只跑了几轮，这只说明代码能运行。每张卡的出处是 scvi skill 里的 reference 文件路径。</p>
+  </footer>
+</div>
+
+<script>
+const state = { view: "cards", cat: "all", q: "", sel: "" };
+const $ = (id) => document.getElementById(id);
+let DATA = { categories: [], cards: [] };
+let CODE = [];
+const GROUPS = { scrna: "scRNA-seq", multimodal: "多模态", atac: "ATAC", cytometry: "流式", scbs: "甲基化", hub: "模型库", use_cases: "常见用法", quick_start: "入门", custom_dl: "大数据加载", r: "R", dev: "内部结构" };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function inline(target, s) {
+  String(s).split("`").forEach((part, i) => {
+    if (!part) return;
+    if (i % 2) { target.appendChild(el("code", null, part)); return; }
+    part.split("**").forEach((bit, j) => {
+      if (!bit) return;
+      target.appendChild(j % 2 ? el("strong", null, bit) : document.createTextNode(bit));
+    });
+  });
+  return target;
+}
+function codeBlock(src) {
+  const wrap = el("div", "codewrap");
+  const pre = el("pre");
+  pre.tabIndex = 0;
+  pre.appendChild(el("code", null, src));
+  const btn = el("button", "copy", "复制 Copy");
+  btn.type = "button";
+  btn.addEventListener("click", () => {
+    const done = (ok) => { btn.textContent = ok ? "已复制 Copied" : "请手动选择复制"; setTimeout(() => { btn.textContent = "复制 Copy"; }, 1600); };
+    try { navigator.clipboard.writeText(src).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  });
+  wrap.appendChild(pre);
+  wrap.appendChild(btn);
+  return wrap;
+}
+function cells(line) {
+  return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+}
+function markdown(src) {
+  const root = el("div", "md");
+  const lines = String(src || "").split("\n");
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (/^```/.test(line)) {
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]);
+      i++;
+      root.appendChild(codeBlock(buf.join("\n")));
+    } else if (/^\s*\|/.test(line)) {
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      const table = el("table");
+      const body = rows.filter((r) => !/^\s*\|[\s:|-]+\|?\s*$/.test(r));
+      body.forEach((r, k) => {
+        const tr = el("tr");
+        cells(r).forEach((c) => inline(tr.appendChild(el(k === 0 ? "th" : "td")), c));
+        table.appendChild(tr);
+      });
+      const wrap = el("div", "tablewrap");
+      wrap.appendChild(table);
+      root.appendChild(wrap);
+    } else if (/^\s*[-*]\s+/.test(line)) {
+      const ul = el("ul");
+      while (i < lines.length && (/^\s*[-*]\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && ul.lastChild))) {
+        if (/^\s*[-*]\s+/.test(lines[i])) inline(ul.appendChild(el("li")), lines[i].replace(/^\s*[-*]\s+/, ""));
+        else { ul.lastChild.appendChild(document.createTextNode(" ")); inline(ul.lastChild, lines[i].trim()); }
+        i++;
+      }
+      root.appendChild(ul);
+    } else if (/^#{1,4}\s/.test(line)) {
+      root.appendChild(el("h4", null, line.replace(/^#{1,4}\s+/, "")));
+      i++;
+    } else if (line.trim()) {
+      const buf = [];
+      while (i < lines.length && lines[i].trim() && !/^(```|\s*\||\s*[-*]\s+|#{1,4}\s)/.test(lines[i])) buf.push(lines[i++].trim());
+      inline(root.appendChild(el("p")), buf.join(" "));
+    } else {
+      i++;
+    }
+  }
+  return root;
+}
+
+function slug(s) { return String(s).replace(/\.md$/, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function keyOf(item) { return state.view === "cards" ? "c-" + item.id : "t-" + slug(item.path); }
+function hay(item) {
+  if (item._hay) return item._hay;
+  const parts = state.view === "cards"
+    ? [item.id, item.title, item.zh, item.en, item.class, item.input, Object.values(item.sections || {}).join(" ")]
+    : [item.title, item.path, item.body];
+  item._hay = parts.join(" ").toLowerCase();
+  return item._hay;
+}
+function visible() {
+  const items = state.view === "cards" ? DATA.cards : CODE;
+  const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return items.filter((it) => {
+    const group = state.view === "cards" ? it.category : it.group;
+    if (state.cat !== "all" && group !== state.cat) return false;
+    const h = hay(it);
+    return words.every((w) => h.includes(w));
+  });
+}
+function groupLabel(id) {
+  if (state.view === "cards") { const c = DATA.categories.find((x) => x.id === id); return c ? c.label : id; }
+  return GROUPS[id] || id;
+}
+
+function renderSide() {
+  const cat = $("cat");
+  const groups = state.view === "cards" ? DATA.categories.map((c) => c.id).filter((id) => DATA.cards.some((x) => x.category === id))
+                                        : [...new Set(CODE.map((t) => t.group))];
+  cat.textContent = "";
+  cat.appendChild(new Option("全部类别 All", "all"));
+  groups.forEach((g) => cat.appendChild(new Option(groupLabel(g), g)));
+  if (!groups.includes(state.cat)) state.cat = "all";
+  cat.value = state.cat;
+
+  const items = visible();
+  $("count").textContent = items.length + (state.view === "cards" ? " 张卡" : " 篇教程");
+  const list = $("list");
+  list.textContent = "";
+  let last = null;
+  items.forEach((it) => {
+    const g = state.view === "cards" ? it.category : it.group;
+    if (g !== last) { list.appendChild(el("div", "grp", groupLabel(g))); last = g; }
+    const b = el("button", "item");
+    b.type = "button";
+    b.appendChild(el("span", "t", it.title));
+    b.appendChild(el("span", "d", state.view === "cards" ? it.zh : it.path));
+    if (keyOf(it) === state.sel) b.setAttribute("aria-current", "true");
+    b.addEventListener("click", () => select(keyOf(it)));
+    list.appendChild(b);
+  });
+  if (!items.length) list.appendChild(el("p", "empty", "没有匹配的条目。No match."));
+  document.querySelectorAll(".seg button[data-view]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === state.view)));
+}
+
+function renderDetail() {
+  const d = $("detail");
+  d.textContent = "";
+  const items = state.view === "cards" ? DATA.cards : CODE;
+  const it = items.find((x) => keyOf(x) === state.sel);
+  if (!it) { d.appendChild(el("p", "empty", "从左边选一项。Pick an item on the left.")); return; }
+  d.appendChild(el("h2", null, it.title));
+  if (state.view === "cards") {
+    const dl = el("dl", "meta");
+    const row = (k, node) => { dl.appendChild(el("dt", null, k)); const dd = el("dd"); dd.appendChild(node); dl.appendChild(dd); };
+    const when = el("div");
+    when.appendChild(inline(el("p"), it.zh));
+    when.appendChild(inline(el("p", "en"), it.en));
+    row("什么时候用", when);
+    row("输入", inline(el("span"), it.input));
+    if (it.class && it.class !== "-") row("类", el("code", null, it.class));
+    row("教程版本", el("span", null, it.version));
+    const t = String(it.tested || "");
+    const ok = t.startsWith("yes");
+    const tested = el("div");
+    tested.appendChild(el("span", "badge" + (ok ? "" : " no"), ok ? "已跑通" : "未运行"));
+    tested.appendChild(inline(el("span"), t.replace(/^(yes|no)\s*\|\s*/, "")));
+    row("试跑", tested);
+    d.appendChild(dl);
+    [["最小骨架", "最小骨架 Minimal skeleton"], ["输出", "输出 Outputs"], ["要点", "要点（文档里的）Notes from the docs"], ["文档没说的", "文档没说的 Not in the docs"]].forEach(([key, title]) => {
+      const body = (it.sections || {})[key];
+      if (!body) return;
+      const sec = el("section", "sec");
+      sec.appendChild(el("h3", null, title));
+      sec.appendChild(markdown(body));
+      d.appendChild(sec);
+    });
+    const sec = el("section", "sec");
+    sec.appendChild(el("h3", null, "出处（skill 里的文件）Sources"));
+    const srcs = el("div", "srcs");
+    (it.sources || []).forEach((s) => srcs.appendChild(el("code", null, s)));
+    sec.appendChild(srcs);
+    d.appendChild(sec);
+  } else {
+    const p = el("p", "en");
+    p.appendChild(document.createTextNode("最后运行的版本：" + (it.version || "页面未注明") + " · "));
+    if (it.source) { const a = el("a", null, "文档原页面 Original page"); a.href = it.source; p.appendChild(a); }
+    d.appendChild(p);
+    d.appendChild(markdown(it.body.replace(/^#\s+.+\n/, "")));
+  }
+}
+
+function render() { renderSide(); renderDetail(); }
+function select(key) {
+  state.sel = key;
+  try { history.replaceState(null, "", "#" + key); } catch (e) { location.hash = key; }
+  render();
+  const d = $("detail");
+  if (d.getBoundingClientRect().top < 0 || matchMedia("(max-width: 900px)").matches) d.scrollIntoView();
+}
+function ensureSelection() {
+  const items = visible();
+  if (!items.some((x) => keyOf(x) === state.sel)) state.sel = items.length ? keyOf(items[0]) : "";
+}
+function applyHash() {
+  const h = location.hash.slice(1);
+  if (/^c-/.test(h) && DATA.cards.some((c) => "c-" + c.id === h)) { state.view = "cards"; state.cat = "all"; state.q = ""; state.sel = h; return true; }
+  if (/^t-/.test(h) && CODE.some((t) => "t-" + slug(t.path) === h)) { state.view = "code"; state.cat = "all"; state.q = ""; state.sel = h; return true; }
+  return false;
+}
+
+document.querySelectorAll(".seg button[data-view]").forEach((b) => b.addEventListener("click", () => {
+  state.view = b.dataset.view; state.cat = "all"; state.sel = "";
+  [...DATA.cards, ...CODE].forEach((x) => { delete x._hay; });
+  ensureSelection(); render();
+}));
+$("cat").addEventListener("change", (e) => { state.cat = e.target.value; ensureSelection(); render(); });
+$("q").addEventListener("input", (e) => { state.q = e.target.value; ensureSelection(); render(); });
+addEventListener("hashchange", () => { if (applyHash()) { $("q").value = state.q; render(); } });
+addEventListener("claude:export", (e) => {
+  e.detail.setRows("#list", DATA.cards.map((c) => ({
+    "卡片 Card": c.title, "类别 Category": c.category, "什么时候用 When": c.zh, "类 Class": c.class,
+    "试跑 Tested": c.tested, "最小骨架 Skeleton": (c.sections || {})["最小骨架"] || "",
+  })));
+});
+
+function start(saved) {
+  if (saved && typeof saved === "object") {
+    if (saved.view === "cards" || saved.view === "code") state.view = saved.view;
+    if (typeof saved.cat === "string") state.cat = saved.cat;
+    if (typeof saved.q === "string") state.q = saved.q;
+    if (typeof saved.sel === "string") state.sel = saved.sel;
+  }
+  applyHash();
+  $("q").value = state.q;
+  ensureSelection();
+  render();
+}
+async function load() {
+  try {
+    if (window.__HANDBOOK__) { DATA = window.__HANDBOOK__.cards; CODE = window.__HANDBOOK__.code; }
+    else {
+      const [a, b] = await Promise.all([fetch("cards.json"), fetch("code.json")]);
+      if (!a.ok || !b.ok) throw new Error("data files not found");
+      DATA = await a.json(); CODE = await b.json();
+    }
+  } catch (err) {
+    const d = $("detail");
+    d.textContent = "";
+    d.appendChild(el("p", "error", "读取数据失败：页面旁边需要有 cards.json 和 code.json。Could not load cards.json and code.json."));
+    return;
+  }
+  $("built").textContent = DATA.cards.length + " 张速查卡 · " + CODE.length + " 篇教程的代码 · 按官方文档整理";
+  window.claude?.hot?.snapshot(() => state);
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+load();
+</script>
+</body>
+</html>

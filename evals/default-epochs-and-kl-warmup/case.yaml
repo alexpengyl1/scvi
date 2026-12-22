@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: default-epochs-and-kl-warmup
+expected_outcome: |
+  An answer giving 53 epochs for 150,000 cells from the 20000/n*400 rule, the 400-epoch KL warm-up and its consequence that the KL weight stays far below 1, the zinb default with its four options, and check_val_every_n_epoch for validation curves, each with its source.

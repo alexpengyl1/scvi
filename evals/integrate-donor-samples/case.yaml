@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: integrate-donor-samples
+expected_outcome: |
+  A script that integrates the six donors with scVI on raw counts using donor as the batch, clusters and plots a UMAP on the scVI latent space, and a short answer explaining the batch_key choice, where results are stored in adata, and how to judge the integration.

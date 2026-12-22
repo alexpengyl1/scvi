@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: reference-atlas-map-query
+expected_outcome: |
+  Two scripts that build an scVI/scANVI reference model suited to scArches and map a new unlabelled batch onto it with predicted cell types, without retraining the reference, plus an answer listing what must be fixed when the reference is built and the caveats of mapping.
